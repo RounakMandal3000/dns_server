@@ -76,6 +76,7 @@ int main() {
    while (true) {
        // Receive data
        counter++;
+       cout<<"Waiting for data... ("<<counter<<")"<<endl;
        bytesRead = recvfrom(udpSocket, buffer, sizeof(buffer), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), &clientAddrLen);
        if (bytesRead == -1) {
            perror("Error receiving data");
@@ -103,7 +104,7 @@ int main() {
         int offset_buffer = sizeof(dns_header);
         cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
         cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
-
+        
         for(int i=1;i<=ntohs(received_header->qdcount);i++){
             dns_question Response_question;
             dns_rr Response_rr;
