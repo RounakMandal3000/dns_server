@@ -7,7 +7,7 @@
 using namespace std;
 struct dns_packet{
     uint16_t id = htons(1234);
-    uint16_t flags = htons(1<<16);
+    uint16_t flags = htons(1<<15);
     uint16_t qdcount = htons(0);
     uint16_t ancount = htons(0);
     uint16_t nscount = htons(0);
