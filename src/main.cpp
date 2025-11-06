@@ -83,7 +83,7 @@ int main() {
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
        dns_response Response;
        Response.header.qdcount = htons(1); 
-       Response.question.qname = '\x12codecrafters\x02io\x00';  
+       Response.question.qname = "\x0ccodecrafters\x02io\x00";  
        // Create an empty response
        char* response = reinterpret_cast<char*>(&Response);
        // Send response
