@@ -113,9 +113,9 @@ int main() {
             int cnt = 0;
             cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
             while(true){
-                if(static_cast<char>(buffer[offset_buffer])==0xc && cnt==0){
+                if((buffer[offset_buffer] & 0xC0) == 0xC0 && cnt==0){
                     cnt = 1;
-                    local_offset = static_cast<int>(buffer[offset_buffer])&0x3fff;
+                    local_offset = (buffer[offset_buffer] & 0x3fff) << 8 | buffer[offset_buffer +1];
                     cout<<"local_offset: "<<local_offset<<endl;
                 }
 
