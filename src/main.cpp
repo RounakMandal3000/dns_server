@@ -148,6 +148,8 @@ int main() {
             if(i==1){
                 question = question_local;
                 rr = rr_local;
+                for(int j=0;j<size + sizeof(Response_question);j++)
+                    cout<<"question: "<<hex<<(unsigned int)(unsigned char)question[j]<<endl;
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
