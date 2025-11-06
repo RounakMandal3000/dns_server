@@ -86,12 +86,13 @@ int main() {
        
        dns_header Response_header;
        dns_question Response_question;
+       Response_header.id = htons(1234);
        Response_header.qdcount = htons(1);
        char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
        Response_question.qname = temp_qname;
        // Create an empty response
        char* response = reinterpret_cast<char*>(&Response_header);
-       memset(response + sizeof(Response_header), 0, sizeof(Response_question));
+       memset(response + sizeof(Response_header), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
 
        // Send response
        if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
