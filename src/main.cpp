@@ -9,7 +9,7 @@ using namespace std;
 struct dns_header{
     uint16_t id = htons(1234);
     uint16_t flags = htons(1<<15);
-    uint16_t qdcount = htons(1);
+    uint16_t qdcount = htons(0);
     uint16_t ancount = htons(0);
     uint16_t nscount = htons(0);
     uint16_t arcount = htons(0);
@@ -18,13 +18,13 @@ struct dns_header{
 
 struct dns_question{
     char *qname;
-    uint16_t qtype;
-    uint16_t qclass;
+    uint16_t qtype = htons(1);
+    uint16_t qclass = htons(1);
 };
 
 struct dns_response{
     dns_header header;
-    // dns_question question;
+    dns_question question;
     // more fields to be added later
 };
 
@@ -81,11 +81,13 @@ int main() {
 
        buffer[bytesRead] = '\0';
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-       dns_response responseResponse;
+       dns_response response;
+       response.header.qdcount = htons(1); 
+       response.question.qname = nullptr;  
        // Create an empty response
-       char* response = reinterpret_cast<char*>(&responseResponse);
+       char* response = reinterpret_cast<char*>(&response);
        // Send response
-       if (sendto(udpSocket, response, sizeof(responseResponse), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(response), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
