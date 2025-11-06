@@ -155,7 +155,7 @@ int main() {
                     printf("%02x ", (unsigned char)rr[i]);
                 }
                 cout<<endl;
-                cout<<size<<" "<<sizeof(Response_question)<<" "<<sizeof(Response_rr)<<endl;
+                cout<<size<<" "<<sizeof(dns_question)<<" "<<sizeof(dns_rr)<<endl;
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
