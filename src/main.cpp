@@ -27,6 +27,14 @@ struct dns_response{
     // more fields to be added later
 };
 
+struct dns_rr{
+    uint16_t type = htons(1);
+    uint16_t _class = htons(1);
+    uint32_t ttl = htonl(60);
+    uint16_t rdlength = htons(4);
+    uint32_t rdata = htonl(0x08080808);
+};
+
 int main() {
     // Flush after every std::cout / std::cerr
     std::cout << std::unitbuf;
@@ -85,19 +93,23 @@ int main() {
         
         dns_header Response_header;
         dns_question Response_question;
+        dns_rr Response_rr;
         Response_header.qdcount = htons(1);
+        Response_header.ancount = htons(1);
         char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
-            
         char *header = reinterpret_cast<char*>(&Response_header);
         char *question = temp_qname;
+        char *rr = temp_qname;
+
         memcpy(question + sizeof(temp_qname), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
-            
+        memcpy(rr + sizeof(temp_qname), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
+
         char *response = header;
         memcpy(response + sizeof(Response_header), question, sizeof(temp_qname)+sizeof(Response_question));
-        
+        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname), rr, sizeof(Response_rr));
 
        // Send response
-       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname) + sizeof(Response_rr) + sizeof(temp_qname), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
