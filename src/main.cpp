@@ -17,7 +17,7 @@ struct dns_header{
 };
 
 struct dns_question{
-    char qname[];
+    char *qname;
     uint16_t qtype = htons(1);
     uint16_t qclass = htons(1);
 };
@@ -83,7 +83,8 @@ int main() {
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
        dns_response Response;
        Response.header.qdcount = htons(1); 
-       Response.question.qname = "\x0ccodecrafters\x02io\x00";  
+       char temp_qname[] = {'\x0c', 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', '\x02', 'i', 'o', '\x00'};
+       Response.question.qname = temp_qname;  
        // Create an empty response
        char* response = reinterpret_cast<char*>(&Response);
        // Send response
