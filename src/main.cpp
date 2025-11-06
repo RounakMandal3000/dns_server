@@ -90,10 +90,15 @@ int main() {
 
         buffer[bytesRead] = '\0';
         std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-        
+
+        char* buffer_header = new char[sizeof(dns_header)];
+        memcpy(buffer_header, buffer, sizeof(dns_header));
+        dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
         dns_header Response_header;
         dns_question Response_question;
         dns_rr Response_rr;
+        Response_header.id = received_header->id;
+        Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons((((ntohs(received_header->flags) & 0x0100) == 0)? 0 : 4) & 0x0007);
         Response_header.qdcount = htons(1);
         Response_header.ancount = htons(1);
         char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
