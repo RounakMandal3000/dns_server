@@ -85,10 +85,10 @@ int main() {
 
         buffer[bytesRead] = '\0';
         std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-        // for (int i = 0; i < bytesRead; ++i) {
-        //     printf("%02x ", (unsigned char)buffer[i]);
-        // }
-        // printf("\n");
+        for (int i = 0; i < bytesRead; ++i) {
+            printf("%02x ", (unsigned char)buffer[i]);
+        }
+        printf("\n");
         char* buffer_header = new char[sizeof(dns_header)];
         memcpy(buffer_header, buffer, sizeof(dns_header));
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
@@ -107,15 +107,12 @@ int main() {
         // cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
         // cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
         
-        // cout<<endl;
         for(int i=1;i<=ntohs(received_header->qdcount);i++){
             dns_question Response_question;
             dns_rr Response_rr;
             int size=0;
             int local_offset = offset_buffer;
-            // cout<<"offset_buffer: "<<offset_buffer<<endl;
             int cnt = 0;
-            // cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
             char *buffer_question_temp = nullptr;
             int local_size = 0;
             while(true){
@@ -128,7 +125,6 @@ int main() {
                     cnt = 1;
                     local_offset = (buffer[local_offset + local_size] & 0x3F) << 8 | buffer[local_offset + local_size + 1];
                     local_size = 0;
-                    // cout<<"local_offset: "<<local_offset<<endl;
                     continue;
                 }
                 else{
@@ -139,13 +135,11 @@ int main() {
                 }
                 local_size++;
             }
-            buffer_question_temp = (char*)realloc(buffer_question_temp, size);
-            buffer_question_temp[size] = '\0';
-            // cout<<"size: "<<size<<endl;
+            // buffer_question_temp = (char*)realloc(buffer_question_temp, size);
+            // buffer_question_temp[size] = '\0';
             char buffer_question[size];
             for(int i=0;i<size;i++)
                 buffer_question[i]=buffer_question_temp[i];
-            // cout<<"BUFFER: "<<buffer_question<<endl;
 
             char *question_local = buffer_question;
             char *rr_local = buffer_question;
