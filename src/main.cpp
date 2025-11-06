@@ -17,7 +17,7 @@ struct dns_header{
 };
 
 struct dns_question{
-    char *qname;
+    char qname[];
     uint16_t qtype = htons(1);
     uint16_t qclass = htons(1);
 };
