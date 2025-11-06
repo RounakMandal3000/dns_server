@@ -97,8 +97,9 @@ int main() {
             }
             size++;
         }
-        char *buffer_question = new char[size];
-        memcpy(buffer_question, buffer+sizeof(dns_header), size);
+        char buffer_question[size];
+        for(int i=0;i<size;i++)
+            buffer_question[i]=buffer[sizeof(dns_header)+i];
 
 
         dns_header Response_header;
@@ -111,15 +112,15 @@ int main() {
         char *header = reinterpret_cast<char*>(&Response_header);
         char *question = buffer_question;
         char *rr = buffer_question;
-        memcpy(question + size, reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
-        memcpy(rr + size, reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
+        memcpy(question + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
+        memcpy(rr + sizeof(buffer_question), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
 
         char *response = header;
-        memcpy(response + sizeof(Response_header), question, size+sizeof(Response_question));
-        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + size, rr, sizeof(Response_rr)+size);
+        memcpy(response + sizeof(Response_header), question, sizeof(buffer_question)+sizeof(Response_question));
+        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question), rr, sizeof(Response_rr)+sizeof(buffer_question));
 
        // Send response
-       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + size + sizeof(Response_rr) + size, 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question) + sizeof(Response_rr) + sizeof(buffer_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
