@@ -5,14 +5,27 @@
 #include <unistd.h>
 #include <bitset>
 using namespace std;
-struct dns_packet{
+
+struct dns_header{
     uint16_t id = htons(1234);
     uint16_t flags = htons(1<<15);
-    uint16_t qdcount = htons(0);
+    uint16_t qdcount = htons(1);
     uint16_t ancount = htons(0);
     uint16_t nscount = htons(0);
     uint16_t arcount = htons(0);
     // something about little endian and big endian
+};
+
+struct dns_question{
+    char *qname;
+    uint16_t qtype;
+    uint16_t qclass;
+};
+
+struct dns_response{
+    dns_header header;
+    // dns_question question;
+    // more fields to be added later
 };
 
 int main() {
@@ -68,11 +81,11 @@ int main() {
 
        buffer[bytesRead] = '\0';
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-       dns_packet responsePacket;
+       dns_response responseResponse;
        // Create an empty response
-       char* response = reinterpret_cast<char*>(&responsePacket);
+       char* response = reinterpret_cast<char*>(&responseResponse);
        // Send response
-       if (sendto(udpSocket, response, sizeof(responsePacket), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(responseResponse), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
