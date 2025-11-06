@@ -85,7 +85,9 @@ int main() {
 
         buffer[bytesRead] = '\0';
         std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-
+        for(int i=0;i<bytesRead;i++){
+            cout<<hex<<static_cast<char>(buffer[i])<<" ";
+        }
         char* buffer_header = new char[sizeof(dns_header)];
         memcpy(buffer_header, buffer, sizeof(dns_header));
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
@@ -103,9 +105,7 @@ int main() {
         int offset_buffer = sizeof(dns_header);
         cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
         cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
-        for(int i=0;i<bytesRead;i++){
-            cout<<hex<<static_cast<char>(buffer[i])<<" ";
-        }
+        
         cout<<endl;
         for(int i=1;i<=ntohs(received_header->qdcount);i++){
             dns_question Response_question;
