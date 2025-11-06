@@ -160,9 +160,10 @@ int main() {
             if(i==1){
                 question = question_local;
                 rr = rr_local;
-                for (int i = 0; i < sizeof(Response_header) + offset_question + offset_rr; ++i) {
-                    printf("%02x ", (unsigned char)response[i]);
+                for (int i = 0; i < size+sizeof(Response_question); ++i) {
+                    printf("%02x ", (unsigned char)rr[i]);
                 }
+                cout<<endl;
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
