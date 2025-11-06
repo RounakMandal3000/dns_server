@@ -119,7 +119,7 @@ int main() {
             char *buffer_question_temp = nullptr;
             int local_size = 0;
             while(true){
-                printf("%02x \n", (unsigned char)buffer[local_offset+size]);
+                printf("%02x \n", (unsigned char)buffer[local_offset+local_size]);
                 if(buffer[local_offset + local_size] == 0x00){
                     size++;
                     break;
