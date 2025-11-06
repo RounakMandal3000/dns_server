@@ -80,21 +80,21 @@ int main() {
            break;
        }
 
-       buffer[bytesRead] = '\0';
-       std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-       
-       dns_header Response_header;
-       dns_question Response_question;
-       Response_header.id = htons(1234);
-       Response_header.qdcount = htons(1);
-       char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
-       
-       char *header = reinterpret_cast<char*>(&Response_header);
-       char *question = temp_qname;
-       memcpy(question + sizeof(temp_qname), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
-       char *response = new char[sizeof(Response_header) + sizeof(Response_question)];
-       memcpy(response, header, sizeof(Response_header));
-       memcpy(response + sizeof(Response_header), question, sizeof(Response_question));
+        buffer[bytesRead] = '\0';
+        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
+        
+        dns_header Response_header;
+        dns_question Response_question;
+        Response_header.qdcount = htons(1);
+        char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
+            
+        char *header = reinterpret_cast<char*>(&Response_header);
+        char *question = temp_qname;
+        memcpy(question + sizeof(temp_qname), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
+            
+        char *response = header;
+        memcpy(response + sizeof(Response_header), question, sizeof(temp_qname)+sizeof(Response_question));
+        
 
        // Send response
        if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
