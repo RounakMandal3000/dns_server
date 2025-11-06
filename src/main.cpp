@@ -23,7 +23,7 @@ struct dns_question{
 
 struct dns_rr{
     uint16_t type = htons(1);
-    uint16_t _class = htons(1);
+    uint16_t class = htons(1);
     uint32_t ttl = htonl(60);
     uint16_t rdlength = htons(4);
     uint32_t rdata = htonl(0x08080808);
@@ -94,7 +94,21 @@ int main() {
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
         dns_header Response_header;
         Response_header.id = received_header->id;
-        Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
+        
+        uint16_t rflags = ntohs(received_header->flags);   // convert to host order
+        uint16_t opcode = (rflags & 0x7800) >> 11;         // extract OPCODE (bits 14–11)
+        uint16_t rcode = (opcode == 0) ? 0 : 4;            // 0 = OK, 4 = Not Implemented
+
+        uint16_t flags = 0;
+        flags |= (1 << 15);              // QR = 1 (response)
+        flags |= (opcode << 11);         // copy OPCODE
+        flags |= (rflags & 0x0100);      // copy RD (recursion desired)
+        flags |= (1 << 7);               // RA = 1 (recursion available)
+        flags |= (rcode & 0xF);          // RCODE last 4 bits
+
+        Response_header.flags = htons(flags);
+
+        // Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
         Response_header.qdcount = received_header->qdcount;
         Response_header.ancount = received_header->qdcount;
         char *header = reinterpret_cast<char*>(&Response_header);
