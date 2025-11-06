@@ -131,8 +131,8 @@ int main() {
                     cout<<"local_offset: "<<local_offset<<endl;
                 }
                 else{
-                    buffer_question_temp = (char*)realloc(buffer_question_temp, local_size + 1);
-                    buffer_question_temp[local_size] = buffer[local_offset + local_size];
+                    buffer_question_temp = (char*)realloc(buffer_question_temp, size + 1);
+                    buffer_question_temp[size] = buffer[local_offset + local_size];
                     size++;
                 }
                 local_size++;
