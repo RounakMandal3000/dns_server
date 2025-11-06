@@ -91,7 +91,6 @@ int main() {
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
         dns_header Response_header;
         Response_header.id = received_header->id;
-        cout<<ntohs(received_header->id)<<endl;
         Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
         Response_header.qdcount = received_header->qdcount;
         Response_header.ancount = received_header->qdcount;
