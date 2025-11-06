@@ -150,14 +150,14 @@ int main() {
             if(i==1){
                 question = question_local;
                 rr = rr_local;
-                for (int i = 0; i < sizeof(Response_question)+size; ++i) {
-                    printf("%02x ", (unsigned char)question[i]);
-                }
-                for (int i = 0; i < sizeof(Response_rr)+size; ++i) {
-                    printf("%02x ", (unsigned char)rr[i]);
-                }
-                cout<<endl;
-                cout<<size<<" "<<sizeof(dns_question)<<" "<<sizeof(dns_rr)<<endl;
+                // for (int i = 0; i < sizeof(Response_question)+size; ++i) {
+                //     printf("%02x ", (unsigned char)question[i]);
+                // }
+                // for (int i = 0; i < sizeof(Response_rr)+size; ++i) {
+                //     printf("%02x ", (unsigned char)rr[i]);
+                // }
+                // cout<<endl;
+                // cout<<size<<" "<<sizeof(dns_question)<<" "<<sizeof(dns_rr)<<endl;
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
@@ -167,8 +167,8 @@ int main() {
                 memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
                 memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
             }
-            offset_question += size + sizeof(Response_question);
-            offset_rr += size + sizeof(Response_rr);
+            offset_question += size + sizeof(dns_question);
+            offset_rr += size + sizeof(dns_rr);
 
             if(cnt==1) size=2;
             offset_buffer += size + sizeof(dns_question);
