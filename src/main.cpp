@@ -21,15 +21,14 @@ struct dns_question{
     uint16_t qclass = htons(1);
 };
 
-#pragma pack(push, 1)
 struct dns_rr{
     uint16_t _type = htons(1);
     uint16_t _class = htons(1);
     uint32_t ttl = htonl(60);
     uint16_t rdlength = htons(4);
     uint32_t rdata = htonl(0x7f000001);
+    
 };
-#pragma pack(pop)
 
 int main() {
     // Flush after every std::cout / std::cerr
@@ -110,8 +109,19 @@ int main() {
         // cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
         
         for(int i=1;i<=ntohs(received_header->qdcount);i++){
-            char Response_question[] = {0x00, 0x01, 0x00, 0x01};
-            char Response_rr[] = {0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x3c, 0x00, 0x04, 0x7f, 0x00, 0x00, 0x01};
+            // dns_question Response_question;
+            // dns_rr Response_rr;
+            char Response_question[] = {
+                0x00, 0x01, // QTYPE A
+                0x00, 0x01  // QCLASS IN
+            };
+            char Response_rr[] = {
+                0x00, 0x01,             // TYPE A
+                0x00, 0x01,             // CLASS IN
+                0x00, 0x00, 0x00, 0x3c, // TTL 60
+                0x00, 0x04,             // RDLENGTH 4
+                0x7f, 0x00, 0x00, 0x01  // RDATA
+            };
             int size=0;
             int local_offset = offset_buffer;
             int cnt = 0;
@@ -155,6 +165,8 @@ int main() {
                 }
             }
             else{
+                // cout<<"offset_question: "<<offset_question<<endl;
+                // cout<<"offset_rr: "<<offset_rr<<endl;
                 question = (char*)realloc(question, size + sizeof(Response_question));
                 rr = (char*)realloc(rr, size + sizeof(Response_rr));
                 memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
@@ -162,9 +174,11 @@ int main() {
             }
             offset_question += size + sizeof(Response_question);
             offset_rr += size + sizeof(Response_rr);
+            cout<<"RESPONSE QUESTION SIZE: "<<sizeof(Response_question)<<endl;
+            cout<<"RESPONSE RR SIZE: "<<sizeof(Response_rr)<<endl;
 
             if(cnt==1) size=2;
-            offset_buffer += size + sizeof(Response_question);
+            offset_buffer += size + sizeof(dns_question);
         }
         memcpy(response + sizeof(Response_header), question, offset_question);
         memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
