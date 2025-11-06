@@ -131,7 +131,7 @@ int main() {
             char buffer_question[size];
             for(int i=0;i<size;i++)
                 buffer_question[i]=buffer[local_offset+i];
-            cout<<buffer_question<<endl;
+            cout<<"BUFFER: "<<buffer_question<<endl;
 
             char *question_local = buffer_question;
             char *rr_local = buffer_question;
