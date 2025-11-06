@@ -152,7 +152,7 @@ int main() {
         delete[] buffer_header;
 
        // Send response
-       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question) + sizeof(Response_rr) + sizeof(buffer_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(Response_header) + offset_question + offset_rr, 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
