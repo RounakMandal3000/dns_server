@@ -125,6 +125,7 @@ int main() {
                 }
                 size++;
             }
+            cout<<"size: "<<size<<endl;
             char buffer_question[size];
             for(int i=0;i<size;i++)
                 buffer_question[i]=buffer[local_offset+i];
