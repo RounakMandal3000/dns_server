@@ -115,7 +115,7 @@ int main() {
             while(true){
                 if((buffer[offset_buffer] & 0xC0) == 0xC0 && cnt==0){
                     cnt = 1;
-                    local_offset = (buffer[offset_buffer] & 0x3fff) << 8 | buffer[offset_buffer +1];
+                    local_offset = (buffer[offset_buffer] & 0x3F) << 8 | buffer[offset_buffer +1];
                     cout<<"local_offset: "<<local_offset<<endl;
                 }
 
@@ -139,6 +139,8 @@ int main() {
                 rr = rr_local;
             }
             else{
+                cout<<"offset_question: "<<offset_question<<endl;
+                cout<<"offset_rr: "<<offset_rr<<endl;
                 memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
                 memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
             }
