@@ -103,7 +103,10 @@ int main() {
         int offset_buffer = sizeof(dns_header);
         cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
         cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
-        
+        for(int i=0;i<bytesRead;i++){
+            cout<<hex<<static_cast<char>(buffer[i])<<" ";
+        }
+        cout<<endl;
         for(int i=1;i<=ntohs(received_header->qdcount);i++){
             dns_question Response_question;
             dns_rr Response_rr;
@@ -118,7 +121,6 @@ int main() {
                     local_offset = (buffer[offset_buffer] & 0x3F) << 8 | buffer[offset_buffer +1];
                     cout<<"local_offset: "<<local_offset<<endl;
                 }
-
                 if(buffer[local_offset + size] == 0x00){
                     size++;
                     break;
