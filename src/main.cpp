@@ -154,6 +154,7 @@ int main() {
                 for (int i = 0; i < sizeof(Response_rr)+size; ++i) {
                     printf("%02x ", (unsigned char)rr[i]);
                 }
+                cout<<sizeof(Response_question)+size<<" "<<sizeof(Response_rr)+size<<endl;
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
@@ -169,6 +170,7 @@ int main() {
             if(cnt==1) size=2;
             offset_buffer += size + sizeof(dns_question);
         }
+        cout<<offset_question<<" "<<offset_rr<<endl;
         memcpy(response + sizeof(Response_header), question, offset_question);
         memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
 
