@@ -21,6 +21,7 @@ struct dns_question{
     uint16_t qclass = htons(1);
 };
 
+#pragma pack(push, 1)
 struct dns_rr{
     uint16_t _type = htons(1);
     uint16_t _class = htons(1);
@@ -28,6 +29,7 @@ struct dns_rr{
     uint16_t rdlength = htons(4);
     uint32_t rdata = htonl(0x7f000001);
 };
+#pragma pack(pop)
 
 int main() {
     // Flush after every std::cout / std::cerr
