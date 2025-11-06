@@ -86,7 +86,7 @@ int main() {
         buffer[bytesRead] = '\0';
         std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
         for(int i=0;i<bytesRead;i++){
-            cout<<static_cast<int>(buffer[i])<<" ";
+            cout<<static_cast<char>(buffer[i])<<" ";
         }
         char* buffer_header = new char[sizeof(dns_header)];
         memcpy(buffer_header, buffer, sizeof(dns_header));
