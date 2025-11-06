@@ -88,36 +88,68 @@ int main() {
         char* buffer_header = new char[sizeof(dns_header)];
         memcpy(buffer_header, buffer, sizeof(dns_header));
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
-        int size=0;
-        while(true){
-            if(received_header->qdcount == 0) break;
-            if(buffer[sizeof(dns_header)+size] == 0x00){
-                size++;
-                break;
-            }
-            size++;
-        }
-        char buffer_question[size];
-        for(int i=0;i<size;i++)
-            buffer_question[i]=buffer[sizeof(dns_header)+i];
-
-
         dns_header Response_header;
-        dns_question Response_question;
-        dns_rr Response_rr;
+        
         Response_header.id = received_header->id;
         Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
-        Response_header.qdcount = htons(1);
-        Response_header.ancount = htons(1);
+        Response_header.qdcount = htons(ntohs(received_header->qdcount));
+        Response_header.ancount = htons(ntohs(received_header->qdcount));
         char *header = reinterpret_cast<char*>(&Response_header);
-        char *question = buffer_question;
-        char *rr = buffer_question;
-        memcpy(question + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
-        memcpy(rr + sizeof(buffer_question), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
-
         char *response = header;
-        memcpy(response + sizeof(Response_header), question, sizeof(buffer_question)+sizeof(Response_question));
-        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question), rr, sizeof(Response_rr)+sizeof(buffer_question));
+        // memcpy(response + sizeof(Response_header), question, sizeof(buffer_question)+sizeof(Response_question));
+        // memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question), rr, sizeof(Response_rr)+sizeof(buffer_question));
+       char *question = nullptr;
+       char *rr = nullptr;
+       int offset_question = 0, offset_rr = 0;
+       int offset_buffer = sizeof(dns_header);
+        for(int i=1;i<=ntohs(received_header->qdcount);i++){
+            dns_question Response_question;
+            dns_rr Response_rr;
+            int size=0;
+            int local_offset = offset_buffer;
+            int cnt = 0;
+            while(true){
+                if(ntohs(received_header->qdcount) == 0) break;
+                if(buffer[offset_buffer]&0xc==0xc){
+                    cnt = 1;
+                    local_offset = buffer[offset_buffer]^0xc;
+                }
+
+                if(buffer[local_offset + size] == 0x00){
+                    size++;
+                    break;
+                }
+                size++;
+            }
+            char buffer_question[size];
+            for(int i=0;i<size;i++)
+                buffer_question[i]=buffer[offset_buffer+i];
+            
+
+            char *question_local = buffer_question;
+            char *rr_local = buffer_question;
+            memcpy(question_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
+            memcpy(rr_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
+            if(i==1){
+                question = question_local;
+                rr = rr_local;
+            }
+            else{
+                memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
+                memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
+            }
+            offset_question += size + sizeof(Response_question);
+            offset_rr += size + sizeof(Response_rr);
+
+            if(cnt==1) size=2;
+            offset_buffer += size + sizeof(dns_question);
+        }
+        memcpy(response + sizeof(Response_header), question, offset_question);
+        memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
+
+        delete[] question;
+        delete[] rr;
+        delete[] buffer_header;
 
        // Send response
        if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question) + sizeof(Response_rr) + sizeof(buffer_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
