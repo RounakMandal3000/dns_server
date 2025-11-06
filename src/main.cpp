@@ -116,20 +116,27 @@ int main() {
             cout<<"offset_buffer: "<<offset_buffer<<endl;
             int cnt = 0;
             cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
+            char *buffer_question = nullptr;
             while(true){
-                if((buffer[offset_buffer] & 0xC0) == 0xC0 && cnt==0){
-                    cnt = 1;
-                    local_offset = (buffer[offset_buffer] & 0x3F) << 8 | buffer[offset_buffer +1];
-                    cout<<"local_offset: "<<local_offset<<endl;
-                }
                 if(buffer[local_offset + size] == 0x00){
                     size++;
                     break;
                 }
-                size++;
+                if(buffer[local_offset + size] == 0xc0 && cnt==0){
+                    cnt = 1;
+                    local_offset = (buffer[local_offset + size] & 0x3F) << 8 | buffer[local_offset + size + 1];
+                    size++;
+                    cout<<"local_offset: "<<local_offset<<endl;
+                }
+                else{
+                    buffer_question = new char[size + 1];
+                    memcpy(buffer_question, &buffer[local_offset+size], 1);
+                    size++;
+                }
             }
+            buffer_question[size] = '\0';
             cout<<"size: "<<size<<endl;
-            char buffer_question[size];
+            
             for(int i=0;i<size;i++)
                 buffer_question[i]=buffer[local_offset+i];
             cout<<"BUFFER: "<<buffer_question<<endl;
