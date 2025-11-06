@@ -140,7 +140,7 @@ int main() {
             char buffer_question[size];
             for(int i=0;i<size;i++)
                 buffer_question[i]=buffer_question_temp[i];
-
+            cout<<"BUFFER: "<<buffer_question<<endl;
             char *question_local = buffer_question;
             char *rr_local = buffer_question;
             memcpy(question_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
