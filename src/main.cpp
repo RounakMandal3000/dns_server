@@ -17,7 +17,6 @@ struct dns_header{
 };
 
 struct dns_question{
-    char *qname;
     uint16_t qtype = htons(1);
     uint16_t qclass = htons(1);
 };
@@ -89,12 +88,13 @@ int main() {
        Response_header.id = htons(1234);
        Response_header.qdcount = htons(1);
        char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
-       Response_question.qname = temp_qname;
+       
        char *header = reinterpret_cast<char*>(&Response_header);
-       char *question = reinterpret_cast<char*>(&Response_question);
+       char *question = temp_qname;
+       memcpy(question + sizeof(temp_qname), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
        char *response = new char[sizeof(Response_header) + sizeof(Response_question)];
        memcpy(response, header, sizeof(Response_header));
-       memset(response + sizeof(Response_header), question, sizeof(Response_question));
+       memcpy(response + sizeof(Response_header), question, sizeof(Response_question));
 
        // Send response
        if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
