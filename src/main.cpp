@@ -139,7 +139,7 @@ int main() {
                 local_size++;
             }
             buffer_question_temp = (char*)realloc(buffer_question_temp, size);
-            buffer_question_temp[size] = '\0';
+            buffer_question_temp[size-1] = '\x00';
             cout<<"size: "<<size<<endl;
             char buffer_question[size];
             for(int i=0;i<size;i++)
