@@ -22,7 +22,7 @@ struct dns_question{
 };
 
 struct dns_rr{
-    uint16_t type = htons(1);
+    uint16_t _type = htons(1);
     uint16_t _class = htons(1);
     uint32_t ttl = htonl(60);
     uint16_t rdlength = htons(4);
@@ -148,6 +148,9 @@ int main() {
             if(i==1){
                 question = question_local;
                 rr = rr_local;
+                for (int i = 0; i < sizeof(Response_rr)+size; ++i) {
+                    printf("%02x ", (unsigned char)rr[i]);
+                }
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
