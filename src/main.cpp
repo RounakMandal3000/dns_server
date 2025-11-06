@@ -6,7 +6,7 @@
 #include <bitset>
 using namespace std;
 struct dns_packet{
-    uint16_t id = 1234;
+    uint16_t id = htons(1234);
     bitset<1> qr = 1;
     bitset<4> opcode = 0;
     bitset<1> aa = 0;
@@ -19,7 +19,7 @@ struct dns_packet{
     uint16_t ancount = 0;
     uint16_t nscount = 0;
     uint16_t arcount = 0;
-}dns_packet;
+};
 
 int main() {
     // Flush after every std::cout / std::cerr
