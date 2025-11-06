@@ -99,7 +99,6 @@ int main() {
         Response_header.qdcount = received_header->qdcount;
         Response_header.ancount = received_header->qdcount;
         char *header = reinterpret_cast<char*>(&Response_header);
-
         char *question = nullptr;
         char *rr = nullptr;
         int offset_question = 0, offset_rr = 0;
@@ -107,145 +106,95 @@ int main() {
         // cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
         // cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
         
-        // for(int i=1;i<=ntohs(received_header->qdcount);i++){
-        //     // dns_question Response_question;
-        //     // dns_rr Response_rr;
-        //     char Response_question[] = {
-        //         0x00, 0x01, // QTYPE A
-        //         0x00, 0x01  // QCLASS IN
-        //     };
-        //     char Response_rr[] = {
-        //         0x00, 0x01,             // TYPE A
-        //         0x00, 0x01,             // CLASS IN
-        //         0x00, 0x00, 0x00, 0x3c, // TTL 60
-        //         0x00, 0x04,             // RDLENGTH 4
-        //         0x7f, 0x00, 0x00, 0x01  // RDATA
-        //     };
-        //     int size=0;
-        //     int local_offset = offset_buffer;
-        //     int cnt = 0;
-        //     char *buffer_question_temp = nullptr;
-        //     int local_size = 0;
-        //     while(true){
-        //         // printf("%02x \n", (unsigned char)buffer[local_offset+local_size]);
-        //         if(buffer[local_offset + local_size] == 0x00){
-        //             size++;
-        //             break;
-        //         }
-        //         if((unsigned char)(buffer[local_offset + local_size]) == 0xc0 && cnt==0){
-        //             cnt = 1;
-        //             local_offset = (buffer[local_offset + local_size] & 0x3F) << 8 | buffer[local_offset + local_size + 1];
-        //             local_size = 0;
-        //             continue;
-        //         }
-        //         else{
-        //             buffer_question_temp = (char*)realloc(buffer_question_temp, size + 1);
-        //             buffer_question_temp[size] = buffer[local_offset + local_size];
-        //             size++;
-        //             // cout<<"buffer_local "<<buffer_question_temp<<" "<<size<<endl;
-        //         }
-        //         local_size++;
-        //     }
-        //     // buffer_question_temp = (char*)realloc(buffer_question_temp, size);
-        //     // buffer_question_temp[size] = '\0';
-        //     char buffer_question[size];
-        //     for(int i=0;i<size;i++)
-        //         buffer_question[i]=buffer_question_temp[i];
-        //     cout<<"BUFFER: "<<buffer_question<<endl;
-        //     char *question_local = buffer_question;
-        //     char *rr_local = buffer_question;
-        //     memcpy(question_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
-        //     memcpy(rr_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
-        //     if(i==1){
-        //         question = question_local;
-        //         rr = rr_local;
-        //         for (int ii = 0; ii < size+sizeof(Response_rr); ++ii) {
-        //             printf("%02x ", (unsigned char)rr[ii]);
-        //         }
-        //         cout<<endl;
-        //     }
-        //     else{
-        //         // cout<<"offset_question: "<<offset_question<<endl;
-        //         // cout<<"offset_rr: "<<offset_rr<<endl;
-        //         question = (char*)realloc(question, size + sizeof(Response_question));
-        //         rr = (char*)realloc(rr, size + sizeof(Response_rr));
-        //         memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
-        //         memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
-        //     }
-        //     offset_question += size + sizeof(Response_question);
-        //     offset_rr += size + sizeof(Response_rr);
-        //     cout<<"RESPONSE QUESTION SIZE: "<<sizeof(Response_question)<<endl;
-        //     cout<<"RESPONSE RR SIZE: "<<sizeof(Response_rr)<<endl;
-
-        //     if(cnt==1) size=2;
-        //     offset_buffer += size + sizeof(dns_question);
-        // }
-        // // response = (char*)realloc(response, sizeof(Response_header) + offset_question + offset_rr);
-        // cout<<"TOTAL SIZE: "<<sizeof(Response_header) + offset_question + offset_rr<<endl;
-        // memcpy(response + sizeof(Response_header), question, offset_question);
-        // memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
-
-        char* answer = nullptr;
-        int question_len = 0;
-        int answer_len = 0;
-
-        for (int qi = 0; qi < ntohs(received_header->qdcount); qi++) {
-
-            // ---- 1) Parse QNAME (handle compression) ----
-            int pos = offset_buffer;
-            char* qname = nullptr;
-            int qname_len = 0;
-
-            while (true) {
-                if ((unsigned char)buffer[pos] == 0xc0) {
-                    int ptr = ((buffer[pos] & 0x3F) << 8) | (unsigned char)buffer[pos+1];
-                    pos = ptr;
-                    continue;
-                }
-                if (buffer[pos] == 0x00) { // end of labels
-                    qname = (char*)realloc(qname, qname_len + 1);
-                    qname[qname_len++] = 0x00;
+        for(int i=1;i<=ntohs(received_header->qdcount);i++){
+            // dns_question Response_question;
+            // dns_rr Response_rr;
+            char Response_question[] = {
+                0x00, 0x01, // QTYPE A
+                0x00, 0x01  // QCLASS IN
+            };
+            char Response_rr[] = {
+                0x00, 0x01,             // TYPE A
+                0x00, 0x01,             // CLASS IN
+                0x00, 0x00, 0x00, 0x3c, // TTL 60
+                0x00, 0x04,             // RDLENGTH 4
+                0x7f, 0x00, 0x00, 0x01  // RDATA
+            };
+            int size=0;
+            int local_offset = offset_buffer;
+            int cnt = 0;
+            char *buffer_question_temp = nullptr;
+            int local_size = 0;
+            while(true){
+                // printf("%02x \n", (unsigned char)buffer[local_offset+local_size]);
+                if(buffer[local_offset + local_size] == 0x00){
+                    size++;
                     break;
                 }
-                qname = (char*)realloc(qname, qname_len + 1);
-                qname[qname_len++] = buffer[pos++];
+                if((unsigned char)(buffer[local_offset + local_size]) == 0xc0 && cnt==0){
+                    cnt = 1;
+                    local_offset = (buffer[local_offset + local_size] & 0x3F) << 8 | buffer[local_offset + local_size + 1];
+                    local_size = 0;
+                    continue;
+                }
+                else{
+                    buffer_question_temp = (char*)realloc(buffer_question_temp, size + 1);
+                    buffer_question_temp[size] = buffer[local_offset + local_size];
+                    size++;
+                    // cout<<"buffer_local "<<buffer_question_temp<<" "<<size<<endl;
+                }
+                local_size++;
             }
+            // buffer_question_temp = (char*)realloc(buffer_question_temp, size);
+            // buffer_question_temp[size] = '\0';
+            char buffer_question[size];
+            for(int i=0;i<size;i++)
+                buffer_question[i]=buffer_question_temp[i];
+            cout<<"BUFFER: "<<buffer_question<<endl;
+            char *question_local = buffer_question;
+            char *rr_local = buffer_question;
+            memcpy(question_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
+            memcpy(rr_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
+            if(i==1){
+                question = question_local;
+                rr = rr_local;
+                for (int ii = 0; ii < size+sizeof(Response_rr); ++ii) {
+                    printf("%02x ", (unsigned char)rr[ii]);
+                }
+                cout<<endl;
+            }
+            else{
+                // cout<<"offset_question: "<<offset_question<<endl;
+                // cout<<"offset_rr: "<<offset_rr<<endl;
+                question = (char*)realloc(question, size + sizeof(Response_question));
+                rr = (char*)realloc(rr, size + sizeof(Response_rr));
+                memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
+                memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
+            }
+            offset_question += size + sizeof(Response_question);
+            offset_rr += size + sizeof(Response_rr);
+            cout<<"RESPONSE QUESTION SIZE: "<<sizeof(Response_question)<<endl;
+            cout<<"RESPONSE RR SIZE: "<<sizeof(Response_rr)<<endl;
 
-            // move buffer offset past original question section
-            offset_buffer += 2 + sizeof(dns_question);
+            if(cnt==1) size=2;
+            offset_buffer += size + sizeof(dns_question);
+        }
+        // response = (char*)realloc(response, sizeof(Response_header) + offset_question + offset_rr);
+        cout<<"TOTAL SIZE: "<<sizeof(Response_header) + offset_question + offset_rr<<endl;
+        memcpy(response + sizeof(Response_header), question, offset_question);
+        memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
+        int response_len = sizeof(Response_header) + offset_question + offset_rr;
+        char* response = (char*)malloc(response_len);
 
-            // ---- 2) Append to Question Section ----
-            question = (char*)realloc(question, question_len + qname_len + 4);
-            memcpy(question + question_len, qname, qname_len);
-            memcpy(question + question_len + qname_len, "\x00\x01\x00\x01", 4); // A / IN
-            question_len += qname_len + 4;
-
-            // ---- 3) Append to Answer Section ----
-            answer = (char*)realloc(answer, answer_len + qname_len + 14);
-            memcpy(answer + answer_len, qname, qname_len);
-            memcpy(answer + answer_len + qname_len,
-                "\x00\x01\x00\x01"      // TYPE=A CLASS=IN
-                "\x00\x00\x00\x3c"      // TTL=60
-                "\x00\x04"              // RDLENGTH=4
-                "\x7f\x00\x00\x01",     // RDATA=127.0.0.1
-                14);
-            answer_len += qname_len + 14;
-
-            free(qname);
-}
-
-        for (int i = 0; i < sizeof(Response_header) + offset_question + offset_rr; ++i) {
+        memcpy(response, &header, sizeof(Response_header));
+        memcpy(response + sizeof(Response_header), question, offset_question);
+        memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
+        for (int i = 0; i < response_len; ++i) {
             printf("%02x ", (unsigned char)response[i]);
         }
         printf("\n");
-        int response_len = sizeof(Response_header) + question_len + answer_len;
-        char* response = (char*)malloc(response_len);
-
-        memcpy(response, &Response_header, sizeof(Response_header));
-        memcpy(response + sizeof(Response_header), question, question_len);
-        memcpy(response + sizeof(Response_header) + question_len, answer, answer_len);
        // Send response
-       if (sendto(udpSocket, response, sizeof(Response_header) + offset_question + offset_rr, 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, response_len, 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
