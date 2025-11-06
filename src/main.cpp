@@ -97,7 +97,7 @@ int main() {
         
 
        // Send response
-       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
