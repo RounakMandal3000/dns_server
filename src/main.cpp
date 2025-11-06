@@ -118,6 +118,7 @@ int main() {
             cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
             char *buffer_question_temp = nullptr;
             while(true){
+                cout<<static_cast<int>(buffer[local_offset + size])<<endl;
                 if(buffer[local_offset + size] == 0x00){
                     size++;
                     break;
