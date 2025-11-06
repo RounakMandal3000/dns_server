@@ -160,8 +160,8 @@ int main() {
             if(i==1){
                 question = question_local;
                 rr = rr_local;
-                for (int i = 0; i < size+sizeof(Response_question); ++i) {
-                    printf("%02x ", (unsigned char)rr[i]);
+                for (int ii = 0; ii < size+sizeof(Response_question); ++ii) {
+                    printf("%02x ", (unsigned char)rr[ii]);
                 }
                 cout<<endl;
             }
