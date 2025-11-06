@@ -129,6 +129,7 @@ int main() {
                     local_offset = (buffer[local_offset + local_size] & 0x3F) << 8 | buffer[local_offset + local_size + 1];
                     local_size = 0;
                     cout<<"local_offset: "<<local_offset<<endl;
+                    continue;
                 }
                 else{
                     buffer_question_temp = (char*)realloc(buffer_question_temp, size + 1);
@@ -139,7 +140,7 @@ int main() {
                 local_size++;
             }
             buffer_question_temp = (char*)realloc(buffer_question_temp, size);
-            buffer_question_temp[size-1] = '\x00';
+            buffer_question_temp[size] = '\0';
             cout<<"size: "<<size<<endl;
             char buffer_question[size];
             for(int i=0;i<size;i++)
