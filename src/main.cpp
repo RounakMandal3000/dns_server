@@ -94,6 +94,19 @@ int main() {
         char* buffer_header = new char[sizeof(dns_header)];
         memcpy(buffer_header, buffer, sizeof(dns_header));
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
+        int size=0;
+        while(true){
+            if(received_header->qdcount == 0) break;
+            if(buffer[sizeof(dns_header)+size] == 0x00){
+                size++;
+                break;
+            }
+            size++;
+        }
+        char *buffer_question = new char[size];
+        memcpy(buffer_question, buffer+sizeof(dns_header), size);
+
+
         dns_header Response_header;
         dns_question Response_question;
         dns_rr Response_rr;
@@ -101,19 +114,18 @@ int main() {
         Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
         Response_header.qdcount = htons(1);
         Response_header.ancount = htons(1);
-        char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
         char *header = reinterpret_cast<char*>(&Response_header);
-        char *question = temp_qname;
-        char *rr = temp_qname;
-        memcpy(question + sizeof(temp_qname), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
-        memcpy(rr + sizeof(temp_qname), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
+        char *question = buffer_question;
+        char *rr = buffer_question;
+        memcpy(question + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
+        memcpy(rr + sizeof(buffer_question), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
 
         char *response = header;
-        memcpy(response + sizeof(Response_header), question, sizeof(temp_qname)+sizeof(Response_question));
-        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname), rr, sizeof(Response_rr)+sizeof(temp_qname));
+        memcpy(response + sizeof(Response_header), question, sizeof(buffer_question)+sizeof(Response_question));
+        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question), rr, sizeof(Response_rr)+sizeof(buffer_question));
 
        // Send response
-       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname) + sizeof(Response_rr) + sizeof(temp_qname), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(buffer_question) + sizeof(Response_rr) + sizeof(buffer_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
