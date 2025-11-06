@@ -100,13 +100,12 @@ int main() {
         char *header = reinterpret_cast<char*>(&Response_header);
         char *question = temp_qname;
         char *rr = temp_qname;
-
         memcpy(question + sizeof(temp_qname), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
         memcpy(rr + sizeof(temp_qname), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
 
         char *response = header;
         memcpy(response + sizeof(Response_header), question, sizeof(temp_qname)+sizeof(Response_question));
-        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname), rr, sizeof(Response_rr));
+        memcpy(response + sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname), rr, sizeof(Response_rr)+sizeof(temp_qname));
 
        // Send response
        if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question) + sizeof(temp_qname) + sizeof(Response_rr) + sizeof(temp_qname), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
