@@ -164,7 +164,7 @@ int main() {
         memcpy(response + sizeof(Response_header), question, offset_question);
         memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
 
-        
+        cout<<received_header->id<<endl;
        // Send response
        if (sendto(udpSocket, response, sizeof(Response_header) + offset_question + offset_rr, 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
