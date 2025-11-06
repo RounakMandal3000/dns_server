@@ -92,8 +92,8 @@ int main() {
         
         Response_header.id = received_header->id;
         Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
-        Response_header.qdcount = received_header->qdcount;
-        Response_header.ancount = received_header->qdcount;
+        Response_header.qdcount = htons(2);
+        Response_header.ancount = htons(2);
         char *header = reinterpret_cast<char*>(&Response_header);
         char *response = header;
 
@@ -104,7 +104,7 @@ int main() {
         cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
         cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
 
-        for(int i=1;i<=ntohs(received_header->qdcount);i++){
+        for(int i=1;i<=ntohs(received_header->qdcount)+1;i++){
             dns_question Response_question;
             dns_rr Response_rr;
             int size=0;
