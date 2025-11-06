@@ -154,7 +154,8 @@ int main() {
                 for (int i = 0; i < sizeof(Response_rr)+size; ++i) {
                     printf("%02x ", (unsigned char)rr[i]);
                 }
-                cout<<sizeof(Response_question)+size<<" "<<sizeof(Response_rr)+size<<endl;
+                cout<<endl;
+                cout<<size<<" "<<sizeof(Response_question)<<" "<<sizeof(Response_rr)<<endl;
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
