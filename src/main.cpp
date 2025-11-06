@@ -85,9 +85,10 @@ int main() {
 
         buffer[bytesRead] = '\0';
         std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-        for(int i=0;i<bytesRead;i++){
-            cout<<static_cast<int>(ntohs(buffer[i]))<<" ";
+        for (int i = 0; i < bytesRead; ++i) {
+            printf("%02x ", (unsigned char)buffer[i]);
         }
+        printf("\n");
         char* buffer_header = new char[sizeof(dns_header)];
         memcpy(buffer_header, buffer, sizeof(dns_header));
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
