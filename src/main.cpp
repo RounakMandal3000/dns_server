@@ -81,13 +81,13 @@ int main() {
 
        buffer[bytesRead] = '\0';
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-       dns_response response;
-       response.header.qdcount = htons(1); 
-       response.question.qname = nullptr;  
+       dns_response Response;
+       Response.header.qdcount = htons(1); 
+       Response.question.qname = nullptr;  
        // Create an empty response
-       char* response = reinterpret_cast<char*>(&response);
+       char* response = reinterpret_cast<char*>(&Response);
        // Send response
-       if (sendto(udpSocket, response, sizeof(response), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(Response), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
