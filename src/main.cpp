@@ -126,7 +126,7 @@ int main() {
             }
             char buffer_question[size];
             for(int i=0;i<size;i++)
-                buffer_question[i]=buffer[offset_buffer+i];
+                buffer_question[i]=buffer[local_offset+i];
             
 
             char *question_local = buffer_question;
@@ -150,10 +150,7 @@ int main() {
         memcpy(response + sizeof(Response_header), question, offset_question);
         memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
 
-        delete[] question;
-        delete[] rr;
-        delete[] buffer_header;
-
+        
        // Send response
        if (sendto(udpSocket, response, sizeof(Response_header) + offset_question + offset_rr, 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
