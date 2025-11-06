@@ -3,6 +3,23 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
+#include <bitset>
+using namespace std;
+struct dns_packet{
+    uint16_t id = 1234;
+    bitset<1> qr = 1;
+    bitset<4> opcode = 0;
+    bitset<1> aa = 0;
+    bitset<1> tc = 0;
+    bitset<1> rd = 0;
+    bitset<1> ra = 0;
+    bitset<3> z = 0;
+    bitset<4> rcode = 0;
+    uint16_t qdcount = 0;
+    uint16_t ancount = 0;
+    uint16_t nscount = 0;
+    uint16_t arcount = 0;
+}dns_packet;
 
 int main() {
     // Flush after every std::cout / std::cerr
@@ -57,12 +74,11 @@ int main() {
 
        buffer[bytesRead] = '\0';
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-
+       dns_packet responsePacket;
        // Create an empty response
-       char response[1] = { '\0' };
-
+       char* response = reinterpret_cast<char*>(&responsePacket);
        // Send response
-       if (sendto(udpSocket, response, sizeof(response), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(responsePacket), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
