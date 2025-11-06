@@ -92,8 +92,8 @@ int main() {
         
         Response_header.id = received_header->id;
         Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
-        Response_header.qdcount = htons(2);
-        Response_header.ancount = htons(2);
+        Response_header.qdcount = received_header->qdcount;
+        Response_header.ancount = received_header->qdcount;
         char *header = reinterpret_cast<char*>(&Response_header);
         char *response = header;
 
@@ -112,9 +112,9 @@ int main() {
             int cnt = 0;
             while(true){
                 if(ntohs(received_header->qdcount) == 0) break;
-                if(buffer[offset_buffer]&0x0c==0x0c && cnt==0){
+                if(buffer[offset_buffer]&0xc000==0xc000 && cnt==0){
                     cnt = 1;
-                    local_offset = buffer[offset_buffer]^0x0c;
+                    local_offset = buffer[offset_buffer]^0xc000;
                     cout<<"local_offset: "<<local_offset<<endl;
                 }
 
