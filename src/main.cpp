@@ -148,6 +148,9 @@ int main() {
             if(i==1){
                 question = question_local;
                 rr = rr_local;
+                for (int i = 0; i < sizeof(Response_question)+size; ++i) {
+                    printf("%02x ", (unsigned char)question[i]);
+                }
                 for (int i = 0; i < sizeof(Response_rr)+size; ++i) {
                     printf("%02x ", (unsigned char)rr[i]);
                 }
