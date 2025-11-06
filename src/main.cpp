@@ -9,10 +9,10 @@ using namespace std;
 struct dns_header{
     uint16_t id = htons(1234);
     uint16_t flags = htons(1<<15);
-    uint16_t qdcount = htons(0);
-    uint16_t ancount = htons(0);
-    uint16_t nscount = htons(0);
-    uint16_t arcount = htons(0);
+    uint16_t qdcount = 0;
+    uint16_t ancount = 0;
+    uint16_t nscount = 0;
+    uint16_t arcount = 0;
     // something about little endian and big endian
 };
 
@@ -83,18 +83,18 @@ int main() {
 
        buffer[bytesRead] = '\0';
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-       if(counter==1){
-           continue;
-       }
-       dns_response Response;
-       Response.header.qdcount = htons(1); 
+       
+       dns_header Response_header;
+       dns_question Response_question;
+       Response_header.qdcount = htons(1);
        char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
-       Response.question.qname = temp_qname;  
-       cout<<Response.question.qname<<endl;
+       Response_question.qname = temp_qname;
        // Create an empty response
-       char* response = reinterpret_cast<char*>(&Response);
+       char* response = reinterpret_cast<char*>(&Response_header);
+       memset(response + sizeof(Response_header), 0, sizeof(Response_question));
+
        // Send response
-       if (sendto(udpSocket, response, sizeof(Response), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+       if (sendto(udpSocket, response, sizeof(Response_header) + sizeof(Response_question), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
            perror("Failed to send response");
        }
    }
