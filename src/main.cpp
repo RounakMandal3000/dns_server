@@ -102,6 +102,8 @@ int main() {
         int offset_question = 0, offset_rr = 0;
         int offset_buffer = sizeof(dns_header);
         cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
+        cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
+
         for(int i=1;i<=ntohs(received_header->qdcount);i++){
             dns_question Response_question;
             dns_rr Response_rr;
