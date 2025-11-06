@@ -85,10 +85,10 @@ int main() {
 
         buffer[bytesRead] = '\0';
         std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
-        for (int i = 0; i < bytesRead; ++i) {
-            printf("%02x ", (unsigned char)buffer[i]);
-        }
-        printf("\n");
+        // for (int i = 0; i < bytesRead; ++i) {
+        //     printf("%02x ", (unsigned char)buffer[i]);
+        // }
+        // printf("\n");
         char* buffer_header = new char[sizeof(dns_header)];
         memcpy(buffer_header, buffer, sizeof(dns_header));
         dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
@@ -104,22 +104,22 @@ int main() {
         char *rr = nullptr;
         int offset_question = 0, offset_rr = 0;
         int offset_buffer = sizeof(dns_header);
-        cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
-        cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
+        // cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
+        // cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
         
-        cout<<endl;
+        // cout<<endl;
         for(int i=1;i<=ntohs(received_header->qdcount);i++){
             dns_question Response_question;
             dns_rr Response_rr;
             int size=0;
             int local_offset = offset_buffer;
-            cout<<"offset_buffer: "<<offset_buffer<<endl;
+            // cout<<"offset_buffer: "<<offset_buffer<<endl;
             int cnt = 0;
-            cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
+            // cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
             char *buffer_question_temp = nullptr;
             int local_size = 0;
             while(true){
-                printf("%02x \n", (unsigned char)buffer[local_offset+local_size]);
+                // printf("%02x \n", (unsigned char)buffer[local_offset+local_size]);
                 if(buffer[local_offset + local_size] == 0x00){
                     size++;
                     break;
@@ -128,24 +128,24 @@ int main() {
                     cnt = 1;
                     local_offset = (buffer[local_offset + local_size] & 0x3F) << 8 | buffer[local_offset + local_size + 1];
                     local_size = 0;
-                    cout<<"local_offset: "<<local_offset<<endl;
+                    // cout<<"local_offset: "<<local_offset<<endl;
                     continue;
                 }
                 else{
                     buffer_question_temp = (char*)realloc(buffer_question_temp, size + 1);
                     buffer_question_temp[size] = buffer[local_offset + local_size];
                     size++;
-                    cout<<"buffer_local "<<buffer_question_temp<<" "<<size<<endl;
+                    // cout<<"buffer_local "<<buffer_question_temp<<" "<<size<<endl;
                 }
                 local_size++;
             }
             buffer_question_temp = (char*)realloc(buffer_question_temp, size);
             buffer_question_temp[size] = '\0';
-            cout<<"size: "<<size<<endl;
+            // cout<<"size: "<<size<<endl;
             char buffer_question[size];
             for(int i=0;i<size;i++)
                 buffer_question[i]=buffer_question_temp[i];
-            cout<<"BUFFER: "<<buffer_question<<endl;
+            // cout<<"BUFFER: "<<buffer_question<<endl;
 
             char *question_local = buffer_question;
             char *rr_local = buffer_question;
@@ -156,8 +156,8 @@ int main() {
                 rr = rr_local;
             }
             else{
-                cout<<"offset_question: "<<offset_question<<endl;
-                cout<<"offset_rr: "<<offset_rr<<endl;
+                // cout<<"offset_question: "<<offset_question<<endl;
+                // cout<<"offset_rr: "<<offset_rr<<endl;
                 memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
                 memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
             }
