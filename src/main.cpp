@@ -71,8 +71,10 @@ int main() {
    char buffer[512];
    socklen_t clientAddrLen = sizeof(clientAddress);
 //
+   int counter = 0;
    while (true) {
        // Receive data
+       counter++;
        bytesRead = recvfrom(udpSocket, buffer, sizeof(buffer), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), &clientAddrLen);
        if (bytesRead == -1) {
            perror("Error receiving data");
@@ -81,6 +83,9 @@ int main() {
 
        buffer[bytesRead] = '\0';
        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
+       if(counter==1){
+           continue;
+       }
        dns_response Response;
        Response.header.qdcount = htons(1); 
        char temp_qname[] = {0x0c, 'c', 'o', 'd', 'e', 'c', 'r', 'a', 'f', 't', 'e', 'r', 's', 0x02, 'i', 'o', 0x00};
