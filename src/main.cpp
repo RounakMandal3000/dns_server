@@ -117,22 +117,25 @@ int main() {
             int cnt = 0;
             cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
             char *buffer_question_temp = nullptr;
+            int local_size = 0;
             while(true){
                 printf("%02x \n", (unsigned char)buffer[local_offset+size]);
-                if(buffer[local_offset + size] == 0x00){
+                if(buffer[local_offset + local_size] == 0x00){
                     size++;
                     break;
                 }
-                if((unsigned char)(buffer[local_offset + size]) == 0xc0 && cnt==0){
+                if((unsigned char)(buffer[local_offset + local_size]) == 0xc0 && cnt==0){
                     cnt = 1;
-                    local_offset = (buffer[local_offset + size] & 0x3F) << 8 | buffer[local_offset + size + 1];
+                    local_offset = (buffer[local_offset + local_size] & 0x3F) << 8 | buffer[local_offset + local_size + 1];
+                    local_size = 0;
                     cout<<"local_offset: "<<local_offset<<endl;
                 }
                 else{
-                    buffer_question_temp = (char*)realloc(buffer_question_temp, size + 1);
-                    buffer_question_temp[size] = buffer[local_offset + size];
+                    buffer_question_temp = (char*)realloc(buffer_question_temp, local_size + 1);
+                    buffer_question_temp[local_size] = buffer[local_offset + local_size];
                     size++;
                 }
+                local_size++;
             }
             buffer_question_temp[size] = '\0';
             cout<<"size: "<<size<<endl;
