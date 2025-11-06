@@ -82,79 +82,85 @@ int main() {
            perror("Error receiving data");
            break;
        }
-       
-        // Do not treat the received buffer as a C-string (it may contain zeros)
-        std::cout << "Received " << bytesRead << " bytes" << std::endl;
 
-        // Parse header from received buffer
-        if (bytesRead < static_cast<int>(sizeof(dns_header))) {
-            std::cerr << "Packet too small for DNS header" << std::endl;
-            continue;
+        buffer[bytesRead] = '\0';
+        std::cout << "Received " << bytesRead << " bytes: " << buffer << std::endl;
+        for(int i=0;i<bytesRead;i++){
+            cout<<static_cast<int>(ntohs(buffer[i]))<<" ";
         }
-        dns_header received_header;
-        memcpy(&received_header, buffer, sizeof(dns_header));
-
-        // Build response header: set QR (response) and copy RD flag
+        char* buffer_header = new char[sizeof(dns_header)];
+        memcpy(buffer_header, buffer, sizeof(dns_header));
+        dns_header* received_header = reinterpret_cast<dns_header*>(buffer_header);
         dns_header Response_header;
-        Response_header.id = received_header.id;
-        uint16_t recv_flags = ntohs(received_header.flags);
-        uint16_t resp_flags = 0x8000; // QR = 1 (response)
-        if (recv_flags & 0x0100) resp_flags |= 0x0100; // copy RD
-        Response_header.flags = htons(resp_flags);
-        Response_header.qdcount = received_header.qdcount;
-        Response_header.ancount = htons(0);
-        Response_header.nscount = htons(0);
-        Response_header.arcount = htons(0);
+        Response_header.id = received_header->id;
+        Response_header.flags = (Response_header.flags) | htons(ntohs(received_header->flags) & 0x7800) | htons(ntohs(received_header->flags) & 0x0100) | htons(((((ntohs(received_header->flags) & 0x7800)>>11) == 0)? 0 : 4) & 0x000f);
+        Response_header.qdcount = received_header->qdcount;
+        Response_header.ancount = received_header->qdcount;
+        char *header = reinterpret_cast<char*>(&Response_header);
+        char *response = header;
 
-        // We'll construct the response in a dynamic buffer to avoid UB from stack arrays
-        std::vector<char> responseVec;
-        responseVec.insert(responseVec.end(), reinterpret_cast<char*>(&Response_header), reinterpret_cast<char*>(&Response_header) + sizeof(Response_header));
-
+        char *question = nullptr;
+        char *rr = nullptr;
+        int offset_question = 0, offset_rr = 0;
         int offset_buffer = sizeof(dns_header);
-        int qcount = ntohs(received_header.qdcount);
-        cout << "qdcount: " << qcount << endl;
-
-        // Helper: compute how many bytes the question name occupies inwire (consumed from packet)
-        auto consumed_name_size = [&](int start)->int{
-            int off = start;
-            int consumed = 0;
-            while (off < bytesRead) {
-                unsigned char len = static_cast<unsigned char>(buffer[off]);
-                // pointer
-                if ((len & 0xC0) == 0xC0) {
-                    // pointer is two bytes
-                    consumed += 2;
+        cout<<"qdcount: "<<ntohs(received_header->qdcount)<<endl;
+        cout<<"ancount: "<<ntohs(received_header->ancount)<<endl;
+        
+        cout<<endl;
+        for(int i=1;i<=ntohs(received_header->qdcount);i++){
+            dns_question Response_question;
+            dns_rr Response_rr;
+            int size=0;
+            int local_offset = offset_buffer;
+            cout<<"offset_buffer: "<<offset_buffer<<endl;
+            int cnt = 0;
+            cout<<"buffer[offset_buffer]: "<<static_cast<int>(buffer[offset_buffer])<<endl;
+            while(true){
+                if((buffer[offset_buffer] & 0xC0) == 0xC0 && cnt==0){
+                    cnt = 1;
+                    local_offset = (buffer[offset_buffer] & 0x3F) << 8 | buffer[offset_buffer +1];
+                    cout<<"local_offset: "<<local_offset<<endl;
+                }
+                if(buffer[local_offset + size] == 0x00){
+                    size++;
                     break;
                 }
-                consumed += 1; // label length byte
-                if (len == 0) break;
-                off += 1 + len;
-                consumed += len;
+                size++;
             }
-            return consumed;
-        };
+            cout<<"size: "<<size<<endl;
+            char buffer_question[size];
+            for(int i=0;i<size;i++)
+                buffer_question[i]=buffer[local_offset+i];
+            cout<<"BUFFER: "<<buffer_question<<endl;
 
-        for (int i = 0; i < qcount; ++i) {
-            if (offset_buffer >= bytesRead) break;
-            int name_len = consumed_name_size(offset_buffer);
-            if (name_len <= 0 || offset_buffer + name_len + 4 > bytesRead) {
-                std::cerr << "Malformed question or truncated packet" << std::endl;
-                name_len = std::max(0, std::min(name_len, bytesRead - offset_buffer));
+            char *question_local = buffer_question;
+            char *rr_local = buffer_question;
+            memcpy(question_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_question), sizeof(Response_question));
+            memcpy(rr_local + sizeof(buffer_question), reinterpret_cast<char*>(&Response_rr), sizeof(Response_rr));
+            if(i==1){
+                question = question_local;
+                rr = rr_local;
             }
+            else{
+                cout<<"offset_question: "<<offset_question<<endl;
+                cout<<"offset_rr: "<<offset_rr<<endl;
+                memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
+                memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
+            }
+            offset_question += size + sizeof(Response_question);
+            offset_rr += size + sizeof(Response_rr);
 
-            // Append raw question name bytes (including pointer bytes if present)
-            responseVec.insert(responseVec.end(), buffer + offset_buffer, buffer + offset_buffer + name_len);
-
-            // Copy qtype and qclass (4 bytes)
-            responseVec.insert(responseVec.end(), buffer + offset_buffer + name_len, buffer + offset_buffer + name_len + sizeof(dns_question));
-
-            offset_buffer += name_len + sizeof(dns_question);
+            if(cnt==1) size=2;
+            offset_buffer += size + sizeof(dns_question);
         }
+        memcpy(response + sizeof(Response_header), question, offset_question);
+        memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
 
-        // Send response (header + questions only, no answers) so resolver can parse the request
-        if (sendto(udpSocket, responseVec.data(), static_cast<int>(responseVec.size()), 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
-            perror("Failed to send response");
-        }
+        
+       // Send response
+       if (sendto(udpSocket, response, sizeof(Response_header) + offset_question + offset_rr, 0, reinterpret_cast<struct sockaddr*>(&clientAddress), sizeof(clientAddress)) == -1) {
+           perror("Failed to send response");
+       }
    }
 
    close(udpSocket);
