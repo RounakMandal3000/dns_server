@@ -181,7 +181,7 @@ int main() {
             if(cnt==1) size=2;
             offset_buffer += size + sizeof(dns_question);
         }
-        response = (char*)realloc(response, sizeof(Response_header) + offset_question + offset_rr);
+        // response = (char*)realloc(response, sizeof(Response_header) + offset_question + offset_rr);
         cout<<"TOTAL SIZE: "<<sizeof(Response_header) + offset_question + offset_rr<<endl;
         memcpy(response + sizeof(Response_header), question, offset_question);
         memcpy(response + sizeof(Response_header) + offset_question, rr, offset_rr);
