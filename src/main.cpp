@@ -23,7 +23,7 @@ struct dns_question{
 
 struct dns_rr{
     uint16_t type = htons(1);
-    uint16_t class = htons(1);
+    uint16_t _class = htons(1);
     uint32_t ttl = htonl(60);
     uint16_t rdlength = htons(4);
     uint32_t rdata = htonl(0x7f000001);
