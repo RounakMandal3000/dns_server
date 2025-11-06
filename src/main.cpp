@@ -7,18 +7,12 @@
 using namespace std;
 struct dns_packet{
     uint16_t id = htons(1234);
-    bitset<1> qr = 1;
-    bitset<4> opcode = 0;
-    bitset<1> aa = 0;
-    bitset<1> tc = 0;
-    bitset<1> rd = 0;
-    bitset<1> ra = 0;
-    bitset<3> z = 0;
-    bitset<4> rcode = 0;
-    uint16_t qdcount = 0;
-    uint16_t ancount = 0;
-    uint16_t nscount = 0;
-    uint16_t arcount = 0;
+    uint16_t flags = htons(1<<16);
+    uint16_t qdcount = htons(0);
+    uint16_t ancount = htons(0);
+    uint16_t nscount = htons(0);
+    uint16_t arcount = htons(0);
+    // something about little endian and big endian
 };
 
 int main() {
