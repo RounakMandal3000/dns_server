@@ -148,12 +148,12 @@ int main() {
             if(i==1){
                 question = question_local;
                 rr = rr_local;
-                for(int j=0;j<size + sizeof(Response_question);j++)
-                    cout<<"question: "<<hex<<(unsigned int)(unsigned char)question[j]<<endl;
             }
             else{
                 // cout<<"offset_question: "<<offset_question<<endl;
                 // cout<<"offset_rr: "<<offset_rr<<endl;
+                question = (char*)realloc(question, size + sizeof(Response_question));
+                rr = (char*)realloc(rr, size + sizeof(Response_rr));
                 memcpy(question + offset_question, question_local, sizeof(buffer_question) + sizeof(Response_question));
                 memcpy(rr + offset_rr, rr_local, sizeof(buffer_question) + sizeof(Response_rr));
             }
