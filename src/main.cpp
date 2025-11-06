@@ -123,7 +123,7 @@ int main() {
                     size++;
                     break;
                 }
-                if(static_cast<int>(buffer[local_offset + size]) == 0xc0 && cnt==0){
+                if((unsigned char)(buffer[local_offset + size]) == 0xc0 && cnt==0){
                     cnt = 1;
                     local_offset = (buffer[local_offset + size] & 0x3F) << 8 | buffer[local_offset + size + 1];
                     cout<<"local_offset: "<<local_offset<<endl;
