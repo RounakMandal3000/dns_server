@@ -111,8 +111,9 @@ int main() {
             int local_offset = offset_buffer;
             cout<<"offset_buffer: "<<offset_buffer<<endl;
             int cnt = 0;
+            cout<<"buffer[offset_buffer]: "<<static_cast<char>(buffer[offset_buffer])<<endl;
             while(true){
-                if(static_cast<int>(buffer[offset_buffer])&0xc000==0xc000 && cnt==0){
+                if(static_cast<char>(buffer[offset_buffer])==0xc && cnt==0){
                     cnt = 1;
                     local_offset = static_cast<int>(buffer[offset_buffer])&0x3fff;
                     cout<<"local_offset: "<<local_offset<<endl;
